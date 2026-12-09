@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JavaForge Pro — Ultra-Luxury Java Learning Mobile Simulator</title>
+  <meta name="claude:search" content="JavaForge Pro is a mobile-style Java learning simulator shown inside a phone frame. You browse lessons, read code examples and try interactive exercises in a dark, gold-accented luxury interface with English and Arabic text. Similar to Duolingo-style coding learning apps." />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Load Google Fonts: Inter, JetBrains Mono & Cairo for crisp Arabic/English UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+            arabic: ['Cairo', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            forge: {
+              bg: '#050608',
+              chassis: '#0c0e13',
+              surface: '#11141c',
+              card: '#161a24',
+              cardHover: '#1e2432',
+              border: '#272e3f',
+              borderGold: 'rgba(245, 158, 11, 0.34)',
+              amber: '#f59e0b',
+              amberBright: '#fbbf24',
+              gold: '#eab308',
+              cyan: '#22d3ee',
+              emerald: '#10b981',
+              rose: '#f43f5e',
+              violet: '#a78bfa',
+            }
+          },
+          boxShadow: {
+            'phone': '0 32px 90px -14px rgba(0, 0, 0, 0.96), 0 0 0 1px rgba(251, 191, 36, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05)',
+            'amber-glow': '0 0 28px rgba(245, 158, 11, 0.28)',
+            'gold-card': '0 12px 34px -8px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+            'cyan-glow': '0 0 20px rgba(34, 211, 238, 0.22)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar inside mobile viewport and code blocks */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(12, 14, 19, 0.65);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(251, 191, 36, 0.72);
+    }
+
+    /* Ultra-luxurious ambient obsidian & gold mesh stage */
+    .stage-grid {
+      background-color: #040507;
+      background-image:
+        radial-gradient(circle at 50% -5%, rgba(245, 158, 11, 0.18), transparent 52%),
+        radial-gradient(circle at 15% 85%, rgba(234, 179, 8, 0.08), transparent 45%),
+        radial-gradient(circle at 88% 72%, rgba(34, 211, 238, 0.08), transparent 45%),
+        linear-gradient(to right, rgba(251, 191, 36, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(251, 191, 36, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+
+    .luxury-glass {
+      background: linear-gradient(155deg, rgba(26, 30, 42, 0.92) 0%, rgba(14, 17, 24, 0.96) 100%);
+      backdrop-filter: blur(14px);
+    }
+
+    .gold-shimmer-border {
+      position: relative;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 12px 32px -10px rgba(245, 158, 11, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .code-textarea {
+      tab-size: 4;
+      -moz-tab-size: 4;
+    }
+
+    @keyframes tabEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-view {
+      animation: tabEnter 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    }
+
+    .dynamic-island-live {
+      animation: pulseGold 2.6s infinite;
+    }
+  </style>
+</head>
+<body class="stage-grid text-slate-100 font-sans antialiased min-h-screen flex flex-col items-center justify-center p-0 sm:p-4 md:p-6 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Desktop / Tablet Preview Helper Header -->
+  <div class="hidden sm:flex items-center justify-between w-full max-w-[440px] mb-3 px-2 text-xs text-slate-400">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+      <span class="font-semibold tracking-wide text-amber-200/90">JavaForge Pro • Live Mobile Preview</span>
+    </div>
+    <span class="font-mono text-[11px] text-amber-300 bg-amber-500/10 border border-amber-400/25 px-2.5 py-0.5 rounded-full">
+      JDK 21 LTS • PRO EDITION
+    </span>
+  </div>
+
+  <!-- Sleek Ultra-Luxury Mobile Device Viewport Frame -->
+  <div
+    id="mobile-device-frame"
+    class="w-full h-screen sm:h-[840px] sm:max-h-[93vh] sm:max-w-[426px] bg-forge-bg sm:bg-forge-chassis sm:rounded-[46px] sm:p-3 shadow-phone flex flex-col relative overflow-hidden sm:border sm:border-amber-500/20 transition-all duration-300"
+  >
+    <!-- Top Hardware Dynamic Island & Status Bar (Desktop / Tablet Frame) -->
+    <div class="hidden sm:flex items-center justify-between px-7 pt-2.5 pb-1.5 select-none shrink-0">
+      <span id="status-clock" class="text-[11px] font-bold text-slate-200 tracking-tight font-mono">09:41</span>
+      <div class="dynamic-island-live h-5 px-3 bg-black rounded-full border border-amber-400/25 flex items-center justify-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span class="text-[9px] font-mono font-bold tracking-wider text-amber-300/90 uppercase">JVM READY</span>
+        <span class="w-2 h-2 rounded-full bg-cyan-400/50"></span>
+      </div>
+      <div class="flex items-center gap-1.5 text-[10px] text-slate-200 font-mono">
+        <span>5G</span>
+        <span class="inline-block w-4 h-2.5 rounded-[3px] border border-amber-300/60 relative p-[1px]">
+          <span class="block w-full h-full bg-gradient-to-r from-amber-400 to-yellow-300 rounded-[1px]"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Inner Mobile Screen Container -->
+    <div class="flex-1 flex flex-col bg-forge-bg sm:rounded-[35px] overflow-hidden border-0 sm:border sm:border-amber-500/15 relative">
+
+      <!-- 1. LUXURY TOP APP BAR -->
+      <header class="luxury-glass border-b border-forge-border px-3.5 pt-3 pb-2.5 shrink-0 z-20">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <!-- Brand Identity -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold shadow-amber-glow shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-sm font-extrabold tracking-tight text-white truncate">JavaForge</h1>
+                <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-400/25 to-yellow-500/20 text-amber-300 border border-amber-400/40">
+                  PRO VIP
+                </span>
+              </div>
+              <p id="header-subtitle" class="text-[11px] text-slate-400 truncate font-arabic">مسار الجافا الاحترافي • عربي وإنجليزي</p>
+            </div>
+          </div>
+
+          <!-- Streak & XP Badges -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div
+              title="Daily Coding Streak"
+              class="flex items-center gap-1 bg-forge-card border border-forge-border px-2 py-1 rounded-xl text-xs font-bold text-amber-300"
+            >
+              <span>🔥</span>
+              <span id="streak-count" class="font-mono">9</span>
+            </div>
+            <div
+              title="Experience Points"
+              class="flex items-center gap-1 bg-gradient-to-r from-amber-500/20 to-yellow-500/15 border border-amber-400/40 px-2.5 py-1 rounded-xl text-xs font-extrabold text-amber-300"
+            >
+              <span class="text-[10px] uppercase tracking-wider text-amber-400">XP</span>
+              <span id="xp-count" class="font-mono">240</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-Tab Quick Switcher Strip -->
+        <nav aria-label="Main app tabs" class="grid grid-cols-4 gap-1 bg-forge-bg/90 p-1 rounded-xl border border-forge-border">
+          <button
+            type="button"
+            data-tab="home"
+            class="top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm"
+          >
+            <span>Track Hub</span>
+          </button>
+          <button
+            type="button"
+            data-tab="codelab"
+            class="top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white"
+          >
+            <span>Code Lab</span>
+          </button>
+          <button
+            type="button"
+            data-tab="quiz"
+            class="top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white"
+          >
+            <span>Quiz</span>
+          </button>
+          <button
+            type="button"
+            data-tab="profile"
+            class="top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white"
+          >
+            <span>Vault</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- MAIN SCROLLABLE MOBILE VIEWPORT -->
+      <main id="app-scroll-area" class="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-4">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: HOME / TRACK HUB (VIP PROGRESS, DAILY CHALLENGE & 5 TRACKS) -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="space-y-4 animate-view">
+
+          <!-- VIP Hero Progress Ring Card -->
+          <div class="gold-shimmer-border luxury-glass rounded-2xl p-4 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-[10px] font-extrabold text-amber-300 tracking-wide uppercase">
+                  <span>👑</span>
+                  <span id="hero-rank-badge">Java Architect</span>
+                </div>
+                <h2 class="text-base font-extrabold text-white leading-snug font-arabic" dir="auto">
+                  رحلة إتقان الجافا من الصفر للاحتراف
+                </h2>
+                <p class="text-[11px] text-slate-300/90 font-arabic leading-relaxed" dir="auto">
+                  5 مسارات متكاملة تشمل الأساسيات، OOP، Streams، Concurrency، ومعمارية JVM.
+                </p>
+              </div>
+
+              <!-- SVG Radial Progress Ring -->
+              <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6.5" />
+                  <circle
+                    id="hero-ring-circle"
+                    cx="40"
+                    cy="40"
+                    r="33"
+                    fill="none"
+                    stroke="url(#goldRingGrad)"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="207.35"
+                    stroke-dashoffset="207.35"
+                    class="transition-all duration-700 ease-out"
+                  />
+                  <defs>
+                    <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fde047" />
+                      <stop offset="55%" stop-color="#f59e0b" />
+                      <stop offset="100%" stop-color="#22d3ee" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="hero-ring-percent" class="text-sm font-extrabold font-mono text-amber-300">0%</span>
+                  <span id="hero-lessons-fraction" class="text-[9px] font-mono text-slate-400">0/10</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Telemetry Strip inside Hero -->
+            <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/10 text-center">
+              <div class="bg-forge-bg/70 rounded-xl py-1.5 px-2 border border-forge-border/80">
+                <div class="text-[10px] text-slate-400">Total XP</div>
+                <div id="hero-xp-stat" class="text-xs font-extrabold font-mono text-amber-300">240</div>
+              </div>
+              <div class="bg-forge-bg/70 rounded-xl py-1.5 px-2 border border-forge-border/80">
+                <div class="text-[10px] text-slate-400">Streak</div>
+                <div id="hero-streak-stat" class="text-xs font-extrabold font-mono text-cyan-300">9 Days</div>
+              </div>
+              <div class="bg-forge-bg/70 rounded-xl py-1.5 px-2 border border-forge-border/80">
+                <div class="text-[10px] text-slate-400">Tracks</div>
+                <div class="text-xs font-extrabold font-mono text-emerald-300">5 Active</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Challenge Card -->
+          <div class="bg-gradient-to-r from-forge-card via-[#1c2130] to-amber-950/25 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-sm">⚡</span>
+                <div>
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Daily Challenge • تحدي اليوم</div>
+                  <h3 class="text-xs font-extrabold text-white">Stream Filter &amp; Sum Pipeline</h3>
+                </div>
+              </div>
+              <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                +50 XP
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 font-arabic leading-relaxed" dir="auto">
+              جرّب تشغيل كود Streams &amp; Lambda في معمل الكود لفلترة الأرقام وحساب المجموع بـ Stream API واحصل على مكافأة اليوم.
+            </p>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <button
+                type="button"
+                id="launch-daily-challenge-btn"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:brightness-110 transition"
+              >
+                ▶ Solve in Code Lab
+              </button>
+              <button
+                type="button"
+                id="claim-daily-xp-btn"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-forge-bg text-amber-300 border border-amber-400/35 hover:bg-forge-cardHover transition"
+              >
+                Claim +50 XP
+              </button>
+            </div>
+          </div>
+
+          <!-- Track Filter Pills -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-xs font-extrabold text-slate-200 tracking-wide">Curriculum Tracks</span>
+              <span class="text-[11px] text-amber-300/90 font-arabic">فلتر المسارات</span>
+            </div>
+            <div id="track-filter-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button type="button" data-track-filter="all" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 transition">
+                All Tracks (5)
+              </button>
+              <button type="button" data-track-filter="basics" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition">
+                Fundamentals
+              </button>
+              <button type="button" data-track-filter="oop" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition">
+                OOP
+              </button>
+              <button type="button" data-track-filter="streams" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition">
+                Collections &amp; Streams
+              </button>
+              <button type="button" data-track-filter="concurrency" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition">
+                Threads &amp; Exceptions
+              </button>
+              <button type="button" data-track-filter="jvm" class="track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition">
+                JVM &amp; Clean Arch
+              </button>
+            </div>
+          </div>
+
+          <!-- Lesson Detail Reader Card (Expanded when a lesson is selected) -->
+          <div
+            id="lesson-detail-panel"
+            class="hidden gold-shimmer-border luxury-glass rounded-2xl p-4 space-y-3"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="detail-module-badge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 mb-1">
+                  Track
+                </span>
+                <h3 id="detail-lesson-title" class="text-sm font-extrabold text-white leading-snug"></h3>
+              </div>
+              <button
+                type="button"
+                id="close-lesson-detail"
+                aria-label="Close lesson explanation"
+                class="p-1.5 rounded-lg bg-forge-bg text-slate-400 hover:text-white border border-forge-border text-xs shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Bilingual Explanation (Arabic + English) -->
+            <div class="bg-forge-bg/90 border border-forge-border rounded-xl p-3 space-y-2.5">
+              <div dir="rtl" class="font-arabic text-xs text-amber-100 leading-relaxed border-b border-forge-border/70 pb-2">
+                <span class="inline-block text-[10px] font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded ml-1.5">شرح عربي</span>
+                <span id="detail-ar-text"></span>
+              </div>
+              <div dir="ltr" class="text-xs text-slate-300 leading-relaxed">
+                <span class="inline-block text-[10px] font-bold bg-cyan-500/15 text-cyan-300 px-1.5 py-0.5 rounded mr-1.5">EN Summary</span>
+                <span id="detail-en-text"></span>
+              </div>
+            </div>
+
+            <!-- Real-World Use Case Box -->
+            <div class="bg-cyan-950/20 border border-cyan-500/25 rounded-xl px-3 py-2 text-[11px] text-cyan-200 font-arabic" dir="auto">
+              <span class="font-bold text-cyan-300">💡 استخدام حقيقي في السوق: </span>
+              <span id="detail-usecase-text"></span>
+            </div>
+
+            <!-- Syntax Example Block -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Java Example</span>
+                <button
+                  type="button"
+                  id="try-in-lab-btn"
+                  class="text-[11px] font-bold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                >
+                  Open in Code Lab →
+                </button>
+              </div>
+              <pre class="bg-[#07090d] border border-forge-border rounded-xl p-3 overflow-x-auto text-[11.5px] font-mono leading-relaxed text-amber-200"><code id="detail-code-example"></code></pre>
+            </div>
+
+            <!-- XP & Complete Action -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div id="detail-xp-pill" class="text-xs font-mono text-emerald-400 font-semibold">
+                +30 XP Reward
+              </div>
+              <button
+                type="button"
+                id="mark-complete-btn"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:brightness-110 active:scale-[0.98] transition shadow-sm"
+              >
+                Mark Completed
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Curriculum Tracks List -->
+          <div id="lessons-modules-list" class="space-y-3.5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: CODE LAB (INTERACTIVE JAVA PLAYGROUND + TELEMETRY)  -->
+        <!-- ========================================================= -->
+        <section id="view-codelab" class="hidden space-y-3.5 animate-view">
+          <!-- Lab Header & 4 Presets -->
+          <div class="luxury-glass border border-forge-border rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                  <span>JavaForge Code Lab</span>
+                </h2>
+                <p class="text-[11px] text-slate-400 font-arabic">اكتب كود الجافا أو اختر قالباً جاهزاً وشاهد مخرجات الـ JVM</p>
+              </div>
+              <span class="text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/35">
+                Main.java
+              </span>
+            </div>
+
+            <!-- 4 Preset Snippets -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-preset="hello" class="preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/45 transition text-left truncate">
+                1. Hello &amp; Variables
+              </button>
+              <button type="button" data-preset="oop" class="preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border hover:border-amber-400/40 transition text-left truncate">
+                2. OOP &amp; Inheritance
+              </button>
+              <button type="button" data-preset="streams" class="preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border hover:border-amber-400/40 transition text-left truncate">
+                3. Streams &amp; Lambda
+              </button>
+              <button type="button" data-preset="threads" class="preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border hover:border-amber-400/40 transition text-left truncate">
+                4. Try-Catch &amp; Threads
+              </button>
+            </div>
+
+            <!-- Quick Snippet Insertion Chips -->
+            <div class="pt-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Quick Insert Snippets</div>
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                <button type="button" data-snippet="println" class="snippet-chip shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono bg-forge-bg hover:bg-forge-cardHover text-amber-300 border border-forge-border transition">
+                  + println
+                </button>
+                <button type="button" data-snippet="class" class="snippet-chip shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono bg-forge-bg hover:bg-forge-cardHover text-amber-300 border border-forge-border transition">
+                  + class
+                </button>
+                <button type="button" data-snippet="foreach" class="snippet-chip shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono bg-forge-bg hover:bg-forge-cardHover text-amber-300 border border-forge-border transition">
+                  + for-each
+                </button>
+                <button type="button" data-snippet="stream" class="snippet-chip shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono bg-forge-bg hover:bg-forge-cardHover text-cyan-300 border border-forge-border transition">
+                  + stream
+                </button>
+                <button type="button" data-snippet="trycatch" class="snippet-chip shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-mono bg-forge-bg hover:bg-forge-cardHover text-emerald-300 border border-forge-border transition">
+                  + try-catch
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Code Area -->
+          <div class="bg-[#07090d] border border-forge-border rounded-2xl overflow-hidden shadow-inner">
+            <div class="flex items-center justify-between px-3 py-2 bg-forge-surface border-b border-forge-border text-[11px] text-slate-400 font-mono">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500/75"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/75"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/75"></span>
+                <span id="editor-line-meta" class="ml-1.5 text-slate-300">Editor • Lines</span>
+              </div>
+              <button
+                type="button"
+                id="clear-console-btn"
+                class="text-[10px] text-slate-400 hover:text-amber-300 transition"
+              >
+                Clear Console
+              </button>
+            </div>
+
+            <textarea
+              id="java-code-editor"
+              rows="11"
+              spellcheck="false"
+              aria-label="Java Code Editor"
+              class="code-textarea w-full bg-transparent text-amber-100 font-mono text-[12px] leading-relaxed p-3 focus:outline-none resize-y min-h-[205px]"
+            ></textarea>
+
+            <!-- Action Bar inside Editor Card -->
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-forge-surface/90 border-t border-forge-border">
+              <span id="lab-status-msg" class="text-[11px] text-slate-400 truncate font-mono">Ready • JVM Sandbox</span>
+              <button
+                type="button"
+                id="run-code-btn"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-slate-950 hover:brightness-110 active:scale-[0.98] transition flex items-center gap-1.5 shadow-amber-glow shrink-0"
+              >
+                <span>▶ Run Java</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- JVM Telemetry Strip (Heap Memory & Execution Time) -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-forge-card border border-forge-border rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">JVM Status</div>
+              <div id="jvm-compile-badge" class="text-xs font-mono font-bold text-amber-300 mt-0.5">IDLE</div>
+            </div>
+            <div class="bg-forge-card border border-forge-border rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">Heap Used</div>
+              <div id="jvm-heap-stat" class="text-xs font-mono font-bold text-cyan-300 mt-0.5">18.4 MB</div>
+            </div>
+            <div class="bg-forge-card border border-forge-border rounded-xl p-2.5">
+              <div class="text-[10px] font-mono text-slate-400">Exec Time</div>
+              <div id="jvm-time-stat" class="text-xs font-mono font-bold text-emerald-300 mt-0.5">12.6 ms</div>
+            </div>
+          </div>
+
+          <!-- Simulated Console Output -->
+          <div class="bg-[#050608] border border-forge-border rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-2 bg-forge-card/80 border-b border-forge-border">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                Console Output
+              </span>
+              <span class="text-[10px] font-mono text-slate-500">System.out</span>
+            </div>
+            <div
+              id="console-output"
+              class="p-3 font-mono text-[12px] leading-relaxed text-emerald-300 min-h-[84px] max-h-[180px] overflow-y-auto whitespace-pre-wrap"
+            >Click "Run Java" to compile &amp; run your code in the simulated JVM.</div>
+          </div>
+
+          <!-- Step-by-Step Execution Trace & Pro Tip -->
+          <div class="bg-forge-card/90 border border-forge-border rounded-2xl p-3 space-y-1.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-amber-300 font-bold">
+              Execution Trace &amp; Pro Tip
+            </div>
+            <div id="execution-trace-box" class="text-[11.5px] font-mono text-slate-300 space-y-1 leading-relaxed">
+              <div>1. Classloader loads Main bytecode into Metaspace.</div>
+              <div>2. main(String[] args) frame pushed onto JVM stack.</div>
+              <div>3. Pro Tip: Try modifying variables or adding a stream pipeline!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: QUIZ & CHALLENGES (TOPIC SELECTOR + BILINGUAL FEEDBACK) -->
+        <!-- ========================================================= -->
+        <section id="view-quiz" class="hidden space-y-3.5 animate-view">
+          <!-- Quiz Score & Topic Header -->
+          <div class="luxury-glass border border-forge-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">Java Mastery Quiz</h2>
+                <p class="text-[11px] text-slate-400 font-arabic">اختبر نفسك في الجافا مع شرح فوري عربي وإنجليزي</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="text-right">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400">Score</div>
+                  <div id="quiz-score-display" class="font-mono text-sm font-extrabold text-amber-300">0 / 0</div>
+                </div>
+                <button
+                  type="button"
+                  id="reset-quiz-btn"
+                  class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-forge-bg hover:bg-forge-cardHover text-amber-200 border border-forge-border transition"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Topic Selector Pills -->
+            <div id="quiz-topic-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <button type="button" data-quiz-topic="all" class="quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 transition">
+                All Topics
+              </button>
+              <button type="button" data-quiz-topic="basics" class="quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border transition">
+                Basics
+              </button>
+              <button type="button" data-quiz-topic="oop" class="quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border transition">
+                OOP
+              </button>
+              <button type="button" data-quiz-topic="streams" class="quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border transition">
+                Streams &amp; Collections
+              </button>
+              <button type="button" data-quiz-topic="jvm" class="quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border transition">
+                Threads &amp; JVM
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div id="quiz-card" class="bg-forge-card border border-forge-border rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span id="quiz-question-counter" class="text-cyan-300 font-semibold">Question 1 of 6</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/35">+25 XP / answer</span>
+            </div>
+
+            <h3 id="quiz-question-text" class="text-sm font-bold text-white leading-relaxed"></h3>
+
+            <pre id="quiz-code-snippet" class="hidden bg-[#07090d] border border-forge-border rounded-xl p-2.5 text-[11.5px] font-mono text-amber-200 overflow-x-auto"></pre>
+
+            <!-- Options List -->
+            <div id="quiz-options-list" class="space-y-2"></div>
+
+            <!-- Bilingual Instant Feedback Box -->
+            <div id="quiz-feedback-box" class="hidden rounded-xl p-3 text-xs leading-relaxed border space-y-1.5"></div>
+
+            <!-- Next Question Button -->
+            <div class="flex justify-end pt-1">
+              <button
+                type="button"
+                id="next-question-btn"
+                disabled
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 transition"
+              >
+                Next Question →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: PROFILE & VAULT (BADGES, MILESTONES & SETTINGS)    -->
+        <!-- ========================================================= -->
+        <section id="view-profile" class="hidden space-y-3.5 animate-view">
+          <!-- Learner VIP Card -->
+          <div class="gold-shimmer-border luxury-glass rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-amber-glow shrink-0">
+                JF
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-white truncate">Java Learner Pro</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
+                </div>
+                <p id="profile-rank-subtitle" class="text-[11px] text-amber-300 font-semibold">Rank: Java Architect</p>
+                <p class="text-[10.5px] text-slate-400 font-arabic" dir="auto">خزينة الإنجازات، الشارات، وإعدادات التطبيق</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- XP & Streak Milestones -->
+          <div class="bg-forge-card border border-forge-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-white uppercase tracking-wide">XP &amp; Streak Milestones</h3>
+              <span id="milestone-next-label" class="text-[11px] font-mono text-amber-300">Next: 500 XP</span>
+            </div>
+            <div class="w-full h-2.5 bg-forge-bg rounded-full overflow-hidden border border-white/5">
+              <div id="milestone-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-400 rounded-full transition-all duration-500" style="width: 48%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center text-[11px]">
+              <div class="bg-forge-bg/80 border border-forge-border rounded-xl p-2">
+                <div class="text-amber-300 font-bold font-mono">250 XP</div>
+                <div class="text-[10px] text-slate-400">Starter Forge</div>
+              </div>
+              <div class="bg-forge-bg/80 border border-forge-border rounded-xl p-2">
+                <div class="text-amber-300 font-bold font-mono">500 XP</div>
+                <div class="text-[10px] text-slate-400">OOP Master</div>
+              </div>
+              <div class="bg-forge-bg/80 border border-forge-border rounded-xl p-2">
+                <div class="text-cyan-300 font-bold font-mono">9 Days 🔥</div>
+                <div class="text-[10px] text-slate-400">Iron Streak</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Earned Badges & Certificates Vault -->
+          <div class="bg-forge-card border border-forge-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-white uppercase tracking-wide">Badges &amp; Certificates Vault</h3>
+              <span id="vault-unlocked-count" class="text-[11px] font-mono text-emerald-300">2 / 4 Unlocked</span>
+            </div>
+            <div id="badges-vault-grid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- App Settings (Font Scale, Line Numbers, Reset Progress) -->
+          <div class="bg-forge-card border border-forge-border rounded-2xl p-3.5 space-y-3">
+            <h3 class="text-xs font-extrabold text-white uppercase tracking-wide">App Settings</h3>
+
+            <!-- Font Scale Toggle -->
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-slate-200">Code &amp; UI Font Scale</div>
+                <div class="text-[10.5px] text-slate-400 font-arabic">حجم خط الكود والواجهة</div>
+              </div>
+              <div class="flex items-center gap-1 bg-forge-bg p-1 rounded-xl border border-forge-border">
+                <button type="button" data-font-scale="normal" class="font-scale-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition">100%</button>
+                <button type="button" data-font-scale="large" class="font-scale-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition">112%</button>
+              </div>
+            </div>
+
+            <!-- Line Numbers Toggle -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-forge-border/70">
+              <div>
+                <div class="text-xs font-bold text-slate-200">Line Numbers in Console</div>
+                <div class="text-[10.5px] text-slate-400 font-arabic">إظهار أرقام الأسطر في المخرجات</div>
+              </div>
+              <button
+                type="button"
+                id="toggle-line-numbers-btn"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition"
+              >
+                ON
+              </button>
+            </div>
+
+            <!-- Reset Progress Action -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-forge-border/70">
+              <div>
+                <div class="text-xs font-bold text-rose-300">Reset Learning Progress</div>
+                <div class="text-[10.5px] text-slate-400 font-arabic">إعادة ضبط النقاط والدروس والاختبار</div>
+              </div>
+              <button
+                type="button"
+                id="reset-all-progress-btn"
+                class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Non-intrusive Toast Banner inside Mobile Viewport (no alert()) -->
+        <div
+          id="mobile-toast"
+          class="hidden fixed sm:absolute bottom-20 left-1/2 -translate-x-1/2 z-30 bg-forge-card/95 border border-amber-400/60 text-amber-200 text-xs font-bold px-3.5 py-2 rounded-full shadow-amber-glow whitespace-nowrap pointer-events-none"
+        ></div>
+      </main>
+
+      <!-- 4-TAB BOTTOM MOBILE NAVIGATION BAR -->
+      <footer class="luxury-glass border-t border-forge-border px-1.5 py-1.5 shrink-0 z-20">
+        <div class="grid grid-cols-4 gap-1">
+          <button
+            type="button"
+            data-tab="home"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-amber-300 bg-amber-500/15 transition"
+          >
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span class="text-[10px] font-extrabold">Track Hub</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="codelab"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition"
+          >
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span class="text-[10px] font-semibold">Code Lab</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="quiz"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition"
+          >
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span class="text-[10px] font-semibold">Quiz</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="profile"
+            class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition"
+          >
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span class="text-[10px] font-semibold">Vault</span>
+          </button>
+        </div>
+
+        <!-- Home Indicator Bar on Mobile Frame -->
+        <div class="hidden sm:flex justify-center pt-1.5 pb-0.5">
+          <div class="w-28 h-1 rounded-full bg-amber-300/35"></div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXPANDED CURRICULUM DATA (5 TRACKS, 10 LESSONS, PRESETS, QUIZ, VAULT)
+    // =========================================================================
+    const MODULES_DATA = [
+      {
+        id: 'basics',
+        title: 'Fundamentals & Types',
+        arabicTag: 'الأساسيات وأنواع البيانات',
+        lessons: [
+          {
+            id: 'vars-types',
+            title: 'Variables, Primitives & Strings',
+            duration: '6 min',
+            xp: 30,
+            arExplanation: 'في الجافا تحدد نوع البيانات بدقة مثل int وdouble وboolean وString، والأنواع البدائية تُخزّن القيمة مباشرة بكفاءة عالية.',
+            enExplanation: 'Java enforces strong static typing with primitives (int, double, boolean) and immutable String objects.',
+            useCase: 'تحديد أسعار المنتجات، حالة اشتراك المستخدم، ورسائل النظام بدقة عالية.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        String plan = "JavaForge VIP";
+        int level = 2;
+        double price = 19.99;
+        boolean active = true;
+
+        System.out.println("Plan: " + plan + " | Level: " + level);
+        System.out.println("Price: $" + price + " | Active: " + active);
+    }
+}`,
+            presetKey: 'hello'
+          },
+          {
+            id: 'control-arrays',
+            title: 'Conditionals, Loops & Arrays',
+            duration: '8 min',
+            xp: 35,
+            arExplanation: 'حلقات for وfor-each والمصفوفات تساعدك تمر على عناصر البيانات وتجمع القيم أو تطبق شروطاً بوضوح.',
+            enExplanation: 'Combine conditions, indexed loops, enhanced for-each loops, and arrays to process sequences efficiently.',
+            useCase: 'حساب إجمالي المبيعات أو معالجة قوائم القراءات داخل التطبيقات.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        int[] nums = {12, 18, 20, 30};
+        int sum = 0;
+        for (int n : nums) {
+            sum += n;
+        }
+        System.out.println("Total Sum: " + sum);
+    }
+}`,
+            presetKey: 'hello'
+          }
+        ]
+      },
+      {
+        id: 'oop',
+        title: 'OOP & Polymorphism',
+        arabicTag: 'البرمجة الكائنية وتعدد الأشكال',
+        lessons: [
+          {
+            id: 'classes-objects',
+            title: 'Classes, Constructors & Encapsulation',
+            duration: '9 min',
+            xp: 40,
+            arExplanation: 'الكلاس يمثل المخطط والـ Object يمثل نسخة حية بـ new، وتغليف البيانات Encapsulation يحمي الحالة الداخلية للكائن.',
+            enExplanation: 'Classes define blueprints instantiated via new, while constructors and encapsulation protect object state.',
+            useCase: 'بناء نماذج الحسابات البنكية، المستخدمين، والطلبات في أنظمة Backend.',
+            code: `class Account {
+    String owner;
+    int balance;
+
+    Account(String owner, int balance) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    void summary() {
+        System.out.println("Account [" + owner + "] Balance: $" + balance);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Account acc = new Account("Karim", 1500);
+        acc.summary();
+    }
+}`,
+            presetKey: 'oop'
+          },
+          {
+            id: 'inheritance-poly',
+            title: 'Inheritance, Interfaces & @Override',
+            duration: '9 min',
+            xp: 45,
+            arExplanation: 'الوراثة extends وإعادة التعريف @Override تتيح سلوكاً متعدد الأشكال Polymorphism لتوسيع الكود دون تكرار.',
+            enExplanation: 'Use extends and method overriding (@Override) so subclasses tailor behavior under a unified type.',
+            useCase: 'دعم بوابات دفع متعددة (بطاقة، محفظة، تحويل) بواجهة موحدة.',
+            code: `class Service {
+    String label = "BaseService";
+    void run() {
+        System.out.println("Running: " + label);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Service s = new Service();
+        s.run();
+    }
+}`,
+            presetKey: 'oop'
+          }
+        ]
+      },
+      {
+        id: 'streams',
+        title: 'Collections & Streams',
+        arabicTag: 'المجموعات وواجهة Streams',
+        lessons: [
+          {
+            id: 'collections-api',
+            title: 'List, Set, Map & Stream Pipelines',
+            duration: '9 min',
+            xp: 45,
+            arExplanation: 'واجهة Stream API مع Lambda expressions تتيح فلترة وتحويل وتجميع البيانات بأسلوب تصريحي أنيق وقابل للقراءة.',
+            enExplanation: 'Stream pipelines with lambda expressions filter, map, and aggregate collections declaratively.',
+            useCase: 'فلترة الطلبات النشطة وحساب إجمالي الإيرادات في سطر واحد تقريباً.',
+            code: `import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> scores = List.of(45, 80, 95, 60, 100);
+        int topSum = scores.stream()
+            .filter(s -> s >= 80)
+            .mapToInt(Integer::intValue)
+            .sum();
+        System.out.println("High Scores Sum: " + topSum);
+    }
+}`,
+            presetKey: 'streams'
+          },
+          {
+            id: 'lambdas-comparators',
+            title: 'Functional Interfaces & Lambdas',
+            duration: '7 min',
+            xp: 40,
+            arExplanation: 'التعبيرات Lambda (->) تبسّط تمرير السلوك كمعامل للدوال مثل filter وforEach وComparator.',
+            enExplanation: 'Lambda expressions (->) provide concise inline implementations for functional interfaces.',
+            useCase: 'ترتيب القوائم وتطبيق قواعد التحقق الديناميكية بمرونة.',
+            code: `import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<String> stack = List.of("Java 21", "Spring", "Kafka");
+        stack.forEach(item -> System.out.println("Module -> " + item));
+    }
+}`,
+            presetKey: 'streams'
+          }
+        ]
+      },
+      {
+        id: 'concurrency',
+        title: 'Exception & Concurrency/Threads',
+        arabicTag: 'الاستثناءات وتعدد الخيوط Threads',
+        lessons: [
+          {
+            id: 'exceptions-handling',
+            title: 'try / catch / finally & Custom Errors',
+            duration: '7 min',
+            xp: 40,
+            arExplanation: 'معالجة الاستثناءات try/catch/finally تمنع توقف البرنامج فجأة وتضمن إغلاق الموارد أو طباعة حالة التنفيذ.',
+            enExplanation: 'Catch runtime or checked exceptions safely and use finally for cleanup logic.',
+            useCase: 'التعامل مع أخطاء الشبكة أو المدخلات غير الصالحة دون إسقاط الخدمة.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        try {
+            int quota = 120 / 3;
+            System.out.println("Quota per node: " + quota);
+        } catch (ArithmeticException ex) {
+            System.out.println("Math error: " + ex.getMessage());
+        } finally {
+            System.out.println("Cleanup complete.");
+        }
+    }
+}`,
+            presetKey: 'threads'
+          },
+          {
+            id: 'threads-concurrency',
+            title: 'Threads, Runnable & Concurrent Tasks',
+            duration: '8 min',
+            xp: 50,
+            arExplanation: 'تشغيل المهام عبر Threads أو Executors يسمح بتنفيذ عمليات متزامنة وتحسين استجابة التطبيق.',
+            enExplanation: 'Threads and executors enable concurrent execution for background and non-blocking tasks.',
+            useCase: 'تنفيذ مهام الإشعارات ومعالجة البيانات في الخلفية.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        Thread worker = new Thread(() -> System.out.println("Worker thread executing task..."));
+        worker.start();
+        System.out.println("Main thread continues smoothly.");
+    }
+}`,
+            presetKey: 'threads'
+          }
+        ]
+      },
+      {
+        id: 'jvm',
+        title: 'JVM & Clean Architecture',
+        arabicTag: 'آلة JVM والمعمارية النظيفة',
+        lessons: [
+          {
+            id: 'jvm-memory-gc',
+            title: 'Heap, Stack, Metaspace & Garbage Collection',
+            duration: '9 min',
+            xp: 50,
+            arExplanation: 'الـ Stack يخزن إطارات الدوال والمتغيرات المحلية، بينما الـ Heap يخزن الكائنات ويديرها Garbage Collector تلقائياً.',
+            enExplanation: 'Stack holds call frames and local references; Heap stores objects reclaimed automatically by Garbage Collection.',
+            useCase: 'تحسين استهلاك الذاكرة وتقليل زمن الاستجابة في التطبيقات الكبيرة.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        String runtime = System.getProperty("java.version");
+        System.out.println("JVM Runtime: Java " + (runtime != null ? runtime : "21 LTS"));
+        System.out.println("GC & Heap telemetry active.");
+    }
+}`,
+            presetKey: 'hello'
+          },
+          {
+            id: 'clean-layered-arch',
+            title: 'Layered & Clean Architecture in Java',
+            duration: '8 min',
+            xp: 50,
+            arExplanation: 'فصل طبقة Domain عن طبقة التطبيق والبنية التحتية يجعل الكود أسهل في الاختبار والصيانة والتطوير.',
+            enExplanation: 'Decouple domain business rules from frameworks and I/O for testability and long-term maintainability.',
+            useCase: 'بناء أنظمة مؤسسية قابلة للتوسع مع اختبارات وحدة سريعة.',
+            code: `public class Main {
+    public static void main(String[] args) {
+        String domainRule = "OrderTotal >= 100 -> FreeExpress";
+        System.out.println("Domain Policy: " + domainRule);
+    }
+}`,
+            presetKey: 'oop'
+          }
+        ]
+      }
+    ];
+
+    const CODE_PRESETS = {
+      hello: `public class Main {
+    public static void main(String[] args) {
+        String app = "JavaForge Pro";
+        int version = 21;
+        System.out.println("Welcome to " + app + " (JDK " + version + ")");
+        System.out.println("Benchmark Score: " + (150 * 2 + 40));
+    }
+}`,
+      oop: `class Engine {
+    String model;
+    int horsePower;
+
+    Engine(String model, int horsePower) {
+        this.model = model;
+        this.horsePower = horsePower;
+    }
+
+    void spec() {
+        System.out.println("Engine: " + model + " | " + horsePower + " HP");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Engine v8 = new Engine("V8-Biturbo", 540);
+        v8.spec();
+    }
+}`,
+      streams: `import java.util.List;
+
+public class Main {
+    public static void main(String[] args) {
+        List<Integer> numbers = List.of(10, 25, 40, 15, 60);
+        int filteredSum = numbers.stream()
+            .filter(n -> n >= 25)
+            .mapToInt(Integer::intValue)
+            .sum();
+        System.out.println("Filtered (>=25) Sum: " + filteredSum);
+    }
+}`,
+      threads: `public class Main {
+    public static void main(String[] args) {
+        try {
+            int tasks = 8;
+            System.out.println("Dispatching " + tasks + " concurrent tasks...");
+            System.out.println("All tasks completed with zero errors.");
+        } catch (Exception e) {
+            System.out.println("Handled exception: " + e.getMessage());
+        } finally {
+            System.out.println("JVM thread pool ready.");
+        }
+    }
+}`
+    };
+
+    const SNIPPET_TEMPLATES = {
+      println: '        System.out.println("Hello from JavaForge!");\n',
+      class: `class Item {\n    String name;\n    Item(String name) { this.name = name; }\n}\n`,
+      foreach: `        int[] arr = {1, 2, 3};\n        for (int x : arr) {\n            System.out.println(x);\n        }\n`,
+      stream: `        int total = List.of(10, 20, 30).stream().filter(n -> n > 10).mapToInt(Integer::intValue).sum();\n        System.out.println("Stream total: " + total);\n`,
+      trycatch: `        try {\n            System.out.println("Safe block");\n        } catch (Exception ex) {\n            System.out.println("Error");\n        }\n`
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        topic: 'basics',
+        question: 'Which statement accurately describes Java primitive types vs. reference types?',
+        code: `int count = 10;\nString label = "Pro";`,
+        options: [
+          'Primitives store values directly; reference types hold object references',
+          'Strings are primitive types stored on the CPU stack',
+          'int values are always null by default',
+          'Java has no primitive types since Java 8'
+        ],
+        correctIndex: 0,
+        explanationAr: 'الأنواع البدائية مثل int تخزن القيمة مباشرة، بينما المراجع مثل String تشير إلى كائنات في الذاكرة.',
+        explanationEn: 'Primitive variables hold raw values directly, while reference variables point to objects on the heap.'
+      },
+      {
+        topic: 'oop',
+        question: 'What is the main benefit of method overriding (@Override) in Java OOP?',
+        code: null,
+        options: [
+          'It deletes the parent class at compile time',
+          'It allows a subclass to provide a specific implementation of a superclass method',
+          'It makes all fields static automatically',
+          'It disables inheritance in subclasses'
+        ],
+        correctIndex: 1,
+        explanationAr: 'إعادة التعريف @Override تسمح للكلاس الفرعي بتخصيص سلوك دالة موروثة لتحقيق تعدد الأشكال Polymorphism.',
+        explanationEn: '@Override enables polymorphic behavior by letting subclasses customize inherited methods.'
+      },
+      {
+        topic: 'streams',
+        question: 'What does this Stream pipeline compute?',
+        code: `List.of(5, 12, 20, 8).stream()\n  .filter(n -> n >= 10)\n  .mapToInt(Integer::intValue)\n  .sum();`,
+        options: ['45', '32', '20', '12'],
+        correctIndex: 1,
+        explanationAr: 'تتم فلترة الأرقام الأكبر أو تساوي 10 وهي 12 و20، ومجموعها يساوي 32.',
+        explanationEn: 'Elements >= 10 are 12 and 20, whose sum is 32.'
+      },
+      {
+        topic: 'streams',
+        question: 'Which collection structure maps unique keys to values?',
+        code: null,
+        options: ['ArrayList', 'HashMap', 'HashSet', 'Queue'],
+        correctIndex: 1,
+        explanationAr: 'تخزن HashMap أزواجاً من المفتاح والقيمة (Key-Value) للوصول السريع.',
+        explanationEn: 'HashMap associates unique keys with corresponding values for fast lookup.'
+      },
+      {
+        topic: 'jvm',
+        question: 'Where are Java objects allocated and managed by the Garbage Collector?',
+        code: null,
+        options: ['The Heap memory area', 'The .class source file', 'CPU registers only', 'The import statements'],
+        correctIndex: 0,
+        explanationAr: 'تُنشأ الكائنات في منطقة الـ Heap وتقوم Garbage Collector بتنظيف غير المستخدم منها تلقائياً.',
+        explanationEn: 'Objects live in the Heap, where the Garbage Collector reclaims unreachable memory.'
+      },
+      {
+        topic: 'jvm',
+        question: 'Which block runs after try/catch even if an exception occurs?',
+        code: `try {\n  riskyCall();\n} catch (Exception e) {\n  log(e);\n} ??? {\n  releaseLock();\n}`,
+        options: ['finally', 'else', 'catchAll', 'dispose'],
+        correctIndex: 0,
+        explanationAr: 'بلوك finally يُنفّذ دائماً بعد try/catch سواء حدث استثناء أو لم يحدث.',
+        explanationEn: 'The finally block executes after try/catch regardless of whether an exception was thrown.'
+      }
+    ];
+
+    const VAULT_BADGES = [
+      { id: 'first-spark', icon: '⚡', title: 'First Spark', desc: 'Started JavaForge Pro journey', unlockXp: 100 },
+      { id: 'code-smith', icon: '🛠️', title: 'Code Smith', desc: 'Executed code in JVM Lab', unlockXp: 240 },
+      { id: 'oop-architect', icon: '🏛️', title: 'OOP Architect', desc: 'Reached 400+ XP in mastery', unlockXp: 400 },
+      { id: 'java-grandmaster', icon: '👑', title: 'Java Grandmaster', desc: 'Reached 650+ XP milestone', unlockXp: 650 }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & SETTINGS
+    // =========================================================================
+    const state = {
+      activeTab: 'home',
+      trackFilter: 'all',
+      xp: 240,
+      streak: 9,
+      dailyClaimed: false,
+      completedLessonIds: new Set(['vars-types']),
+      selectedLessonId: 'vars-types',
+      activePreset: 'hello',
+      quizTopic: 'all',
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnsweredMap: {}, // keyed by question index
+      settings: {
+        fontScale: 'normal', // 'normal' | 'large'
+        showLineNumbers: true
+      }
+    };
+
+    // =========================================================================
+    // 3. DOM REFERENCES & UTILITIES
+    // =========================================================================
+    const xpCountEl = document.getElementById('xp-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const appScrollArea = document.getElementById('app-scroll-area');
+    const toastEl = document.getElementById('mobile-toast');
+    const codeEditorEl = document.getElementById('java-code-editor');
+    const consoleOutputEl = document.getElementById('console-output');
+    const labStatusMsgEl = document.getElementById('lab-status-msg');
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2400);
+    }
+
+    function getRankTitle(xp) {
+      if (xp >= 600) return 'JVM Grand Architect';
+      if (xp >= 400) return 'Senior Java Engineer';
+      if (xp >= 250) return 'Java Architect';
+      return 'Java Rising Builder';
+    }
+
+    function updateHeaderAndHero() {
+      xpCountEl.textContent = state.xp;
+      streakCountEl.textContent = state.streak;
+
+      const rank = getRankTitle(state.xp);
+      document.getElementById('hero-rank-badge').textContent = rank;
+      document.getElementById('profile-rank-subtitle').textContent = `Rank: ${rank}`;
+      document.getElementById('hero-xp-stat').textContent = state.xp;
+      document.getElementById('hero-streak-stat').textContent = `${state.streak} Days`;
+
+      // Update Hero SVG Progress Ring
+      const totalLessons = MODULES_DATA.reduce((sum, m) => sum + m.lessons.length, 0);
+      const doneLessons = state.completedLessonIds.size;
+      const pct = totalLessons > 0 ? Math.round((doneLessons / totalLessons) * 100) : 0;
+      const circumference = 2 * Math.PI * 33; // ~207.35
+      const offset = circumference - (pct / 100) * circumference;
+
+      document.getElementById('hero-ring-circle').style.strokeDashoffset = offset;
+      document.getElementById('hero-ring-percent').textContent = `${pct}%`;
+      document.getElementById('hero-lessons-fraction').textContent = `${doneLessons}/${totalLessons}`;
+
+      // Update Milestones & Vault Badges
+      renderMilestonesAndVault();
+    }
+
+    function updateStatusClock() {
+      const clockEl = document.getElementById('status-clock');
+      if (!clockEl) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      clockEl.textContent = `${hh}:${mm}`;
+    }
+
+    // =========================================================================
+    // 4. TAB SWITCHING (TOP SWITCHER & BOTTOM BAR)
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.getElementById('view-home').classList.toggle('hidden', tabName !== 'home');
+      document.getElementById('view-codelab').classList.toggle('hidden', tabName !== 'codelab');
+      document.getElementById('view-quiz').classList.toggle('hidden', tabName !== 'quiz');
+      document.getElementById('view-profile').classList.toggle('hidden', tabName !== 'profile');
+
+      document.querySelectorAll('.top-switcher-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm'
+          : 'top-switcher-btn py-1.5 px-1.5 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white';
+      });
+
+      document.querySelectorAll('.bottom-nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-amber-300 bg-amber-500/15 transition'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-slate-200 transition';
+      });
+
+      const subtitleMap = {
+        home: 'مسار الجافا الاحترافي • 5 مسارات متكاملة',
+        codelab: 'معمل الكود التفاعلي • محاكي JVM ومقاييس الأداء',
+        quiz: 'اختبارات وتحديات الجافا • شرح عربي وإنجليزي',
+        profile: 'خزينة الشارات والإنجازات • إعدادات الحساب'
+      };
+      document.getElementById('header-subtitle').textContent = subtitleMap[tabName] || 'JavaForge Pro';
+      appScrollArea.scrollTop = 0;
+    }
+
+    // =========================================================================
+    // 5. TRACK HUB & LESSONS LOGIC
+    // =========================================================================
+    function findLessonById(lessonId) {
+      for (const mod of MODULES_DATA) {
+        const found = mod.lessons.find((l) => l.id === lessonId);
+        if (found) return { module: mod, lesson: found };
+      }
+      return null;
+    }
+
+    function renderLessonDetail() {
+      const panel = document.getElementById('lesson-detail-panel');
+      if (!state.selectedLessonId) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const entry = findLessonById(state.selectedLessonId);
+      if (!entry) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const { module, lesson } = entry;
+      const isCompleted = state.completedLessonIds.has(lesson.id);
+
+      panel.classList.remove('hidden');
+      document.getElementById('detail-module-badge').textContent = `${module.title} • ${module.arabicTag}`;
+      document.getElementById('detail-lesson-title').textContent = lesson.title;
+      document.getElementById('detail-ar-text').textContent = lesson.arExplanation;
+      document.getElementById('detail-en-text').textContent = lesson.enExplanation;
+      document.getElementById('detail-usecase-text').textContent = lesson.useCase;
+      document.getElementById('detail-code-example').textContent = lesson.code;
+
+      const xpPill = document.getElementById('detail-xp-pill');
+      const completeBtn = document.getElementById('mark-complete-btn');
+
+      if (isCompleted) {
+        xpPill.textContent = '✓ Completed';
+        xpPill.className = 'text-xs font-mono text-emerald-400 font-bold';
+        completeBtn.textContent = 'Completed ✓';
+        completeBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+      } else {
+        xpPill.textContent = `+${lesson.xp} XP Reward`;
+        xpPill.className = 'text-xs font-mono text-amber-300 font-semibold';
+        completeBtn.textContent = 'Mark Completed';
+        completeBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:brightness-110 active:scale-[0.98] transition shadow-sm';
+      }
+    }
+
+    function renderLessonsList() {
+      const container = document.getElementById('lessons-modules-list');
+      container.innerHTML = '';
+
+      const filteredModules =
+        state.trackFilter === 'all'
+          ? MODULES_DATA
+          : MODULES_DATA.filter((m) => m.id === state.trackFilter);
+
+      filteredModules.forEach((mod) => {
+        const globalIndex = MODULES_DATA.findIndex((m) => m.id === mod.id);
+        const modCard = document.createElement('div');
+        modCard.className = 'bg-forge-card/85 border border-forge-border rounded-2xl p-3 space-y-2';
+
+        const completedInMod = mod.lessons.filter((l) => state.completedLessonIds.has(l.id)).length;
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 pb-1.5 border-b border-forge-border/70';
+        header.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">0${globalIndex + 1}</span>
+              <h3 class="text-xs font-extrabold text-white tracking-wide">${mod.title}</h3>
+            </div>
+            <p class="text-[11px] font-arabic text-slate-400 mt-0.5">${mod.arabicTag}</p>
+          </div>
+          <span class="text-[11px] font-mono text-amber-300/90">${completedInMod}/${mod.lessons.length}</span>
+        `;
+        modCard.appendChild(header);
+
+        mod.lessons.forEach((lesson) => {
+          const isDone = state.completedLessonIds.has(lesson.id);
+          const isSelected = state.selectedLessonId === lesson.id;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            isSelected
+              ? 'bg-amber-500/15 border-amber-400/60'
+              : 'bg-forge-bg/85 border-forge-border/80 hover:bg-forge-cardHover hover:border-amber-400/35'
+          }`;
+
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                isDone
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  : 'bg-forge-card text-amber-300 border border-forge-border'
+              }">
+                ${isDone ? '✓' : '▶'}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-100 truncate">${lesson.title}</div>
+                <div class="text-[10px] font-mono text-slate-400">${lesson.duration} • +${lesson.xp} XP</div>
+              </div>
+            </div>
+            <span class="text-xs text-amber-300 shrink-0">›</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            state.selectedLessonId = lesson.id;
+            renderLessonDetail();
+            renderLessonsList();
+            appScrollArea.scrollTo({ top: 150, behavior: 'smooth' });
+          });
+
+          modCard.appendChild(btn);
+        });
+
+        container.appendChild(modCard);
+      });
+    }
+
+    function setTrackFilter(filterKey) {
+      state.trackFilter = filterKey;
+      document.querySelectorAll('.track-filter-btn').forEach((btn) => {
+        const active = btn.dataset.trackFilter === filterKey;
+        btn.className = active
+          ? 'track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+          : 'track-filter-btn shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-forge-card text-slate-300 border border-forge-border hover:border-amber-400/40 transition';
+      });
+      renderLessonsList();
+    }
+
+    function handleMarkLessonCompleted() {
+      if (!state.selectedLessonId) return;
+      const entry = findLessonById(state.selectedLessonId);
+      if (!entry) return;
+
+      if (!state.completedLessonIds.has(entry.lesson.id)) {
+        state.completedLessonIds.add(entry.lesson.id);
+        state.xp += entry.lesson.xp;
+        updateHeaderAndHero();
+        showToast(`+${entry.lesson.xp} XP! Lesson completed.`);
+      } else {
+        showToast('Lesson already marked completed.');
+      }
+
+      renderLessonDetail();
+      renderLessonsList();
+    }
+
+    // =========================================================================
+    // 6. CODE LAB & SIMULATED JVM ENGINE + TELEMETRY
+    // =========================================================================
+    function updateEditorLineCount() {
+      const lines = codeEditorEl.value.split('\n').length;
+      document.getElementById('editor-line-meta').textContent = `Main.java • ${lines} lines`;
+    }
+
+    function loadPreset(presetKey) {
+      if (!CODE_PRESETS[presetKey]) return;
+      state.activePreset = presetKey;
+      codeEditorEl.value = CODE_PRESETS[presetKey];
+      updateEditorLineCount();
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const active = btn.dataset.preset === presetKey;
+        btn.className = active
+          ? 'preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/45 transition text-left truncate'
+          : 'preset-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border hover:border-amber-400/40 transition text-left truncate';
+      });
+
+      labStatusMsgEl.textContent = `Preset: ${presetKey}`;
+    }
+
+    function insertSnippet(snippetKey) {
+      const tpl = SNIPPET_TEMPLATES[snippetKey];
+      if (!tpl) return;
+      const start = codeEditorEl.selectionStart ?? codeEditorEl.value.length;
+      const end = codeEditorEl.selectionEnd ?? codeEditorEl.value.length;
+      const before = codeEditorEl.value.slice(0, start);
+      const after = codeEditorEl.value.slice(end);
+      codeEditorEl.value = `${before}${tpl}${after}`;
+      updateEditorLineCount();
+      codeEditorEl.focus();
+      showToast(`Inserted ${snippetKey} snippet`);
+    }
+
+    function evalSafeMath(expr) {
+      const cleaned = expr.trim();
+      if (!/^[0-9+\-*/().%\s]+$/.test(cleaned)) return null;
+      try {
+        const result = Function(`"use strict"; return (${cleaned});`)();
+        return typeof result === 'number' && !Number.isNaN(result) && Number.isFinite(result) ? result : null;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function evaluatePrintExpression(rawExpr, vars, objects) {
+      const expr = rawExpr.trim();
+      if (/^"(?:[^"\\]|\\.)*"$/.test(expr)) {
+        return expr.slice(1, -1).replace(/\\n/g, '\n');
+      }
+      const directMath = evalSafeMath(expr);
+      if (directMath !== null) return String(directMath);
+      if (Object.prototype.hasOwnProperty.call(vars, expr)) return String(vars[expr]);
+
+      const parts = [];
+      let current = '';
+      let inQuotes = false;
+      let parenDepth = 0;
+
+      for (let i = 0; i < expr.length; i++) {
+        const ch = expr[i];
+        const prev = i > 0 ? expr[i - 1] : '';
+        if (ch === '"' && prev !== '\\') {
+          inQuotes = !inQuotes;
+          current += ch;
+        } else if (!inQuotes && ch === '(') {
+          parenDepth++;
+          current += ch;
+        } else if (!inQuotes && ch === ')') {
+          parenDepth = Math.max(0, parenDepth - 1);
+          current += ch;
+        } else if (!inQuotes && parenDepth === 0 && ch === '+') {
+          parts.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim()) parts.push(current.trim());
+
+      return parts
+        .map((part) => {
+          if (/^"(?:[^"\\]|\\.)*"$/.test(part)) return part.slice(1, -1).replace(/\\n/g, '\n');
+          if (Object.prototype.hasOwnProperty.call(vars, part)) return String(vars[part]);
+          const dotMatch = part.match(/^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/);
+          if (dotMatch && objects[dotMatch[1]] && dotMatch[2] in objects[dotMatch[1]]) {
+            return String(objects[dotMatch[1]][dotMatch[2]]);
+          }
+          const unwrapped = part.startsWith('(') && part.endsWith(')') ? part.slice(1, -1) : part;
+          const mathVal = evalSafeMath(unwrapped);
+          return mathVal !== null ? String(mathVal) : part;
+        })
+        .join('');
+    }
+
+    function simulateJavaExecution(sourceCode) {
+      const outputLines = [];
+      const traceSteps = [];
+      const vars = {};
+      const arrays = {};
+      const classes = {};
+      const objects = {};
+
+      try {
+        const cleanCode = sourceCode.replace(/\/\/.*$/gm, '');
+        const openBraces = (cleanCode.match(/\{/g) || []).length;
+        const closeBraces = (cleanCode.match(/\}/g) || []).length;
+        if (openBraces !== closeBraces) {
+          return {
+            ok: false,
+            text: `CompileError: Unbalanced braces ('{'=${openBraces}, '}'=${closeBraces}).`,
+            trace: ['Compilation aborted due to brace mismatch.']
+          };
+        }
+
+        traceSteps.push('1. javac frontend verified syntax & brace balance.');
+
+        // Stream pipeline support: List.of(...).stream().filter(x -> x >= N)...sum()
+        const streamRegex = /(?:int|long|double)\s+([A-Za-z_]\w*)\s*=\s*List\.of\(([^)]+)\)\.stream\(\)\.filter\(([A-Za-z_]\w*)\s*->\s*\3\s*(>=|<=|>|<|==)\s*(\d+)\)\.mapToInt\([^)]+\)\.sum\(\)\s*;/g;
+        let stMatch;
+        while ((stMatch = streamRegex.exec(cleanCode)) !== null) {
+          const targetVar = stMatch[1];
+          const nums = stMatch[2].split(',').map((n) => Number(n.trim())).filter((n) => !Number.isNaN(n));
+          const op = stMatch[4];
+          const threshold = Number(stMatch[5]);
+          const filtered = nums.filter((val) => {
+            if (op === '>=') return val >= threshold;
+            if (op === '<=') return val <= threshold;
+            if (op === '>') return val > threshold;
+            if (op === '<') return val < threshold;
+            return val === threshold;
+          });
+          vars[targetVar] = filtered.reduce((a, b) => a + b, 0);
+          traceSteps.push(`2. Stream pipeline filtered [${nums.join(', ')}] (${op} ${threshold}) -> sum=${vars[targetVar]}.`);
+        }
+
+        // List.of(...).forEach(item -> System.out.println(...))
+        const streamForEachRegex = /List\.of\(([^)]+)\)\.forEach\(([A-Za-z_]\w*)\s*->\s*System\.out\.print(?:ln)?\(([^)]+)\)\)\s*;/g;
+        let sfeMatch;
+        while ((sfeMatch = streamForEachRegex.exec(cleanCode)) !== null) {
+          const items = sfeMatch[1].split(',').map((s) => s.trim().replace(/^"|"$/g, ''));
+          const param = sfeMatch[2];
+          const exprTpl = sfeMatch[3].trim();
+          items.forEach((it) => {
+            const sub = exprTpl.replace(new RegExp(`\\b${param}\\b`, 'g'), `"${it}"`);
+            outputLines.push(evaluatePrintExpression(sub, vars, objects));
+          });
+          traceSteps.push(`2. Lambda forEach executed over ${items.length} element(s).`);
+        }
+
+        // Parse simple class definitions
+        const classRegex = /class\s+([A-Za-z_]\w*)\s*\{([\s\S]*?)\n\}/g;
+        let classMatch;
+        while ((classMatch = classRegex.exec(cleanCode)) !== null) {
+          const className = classMatch[1];
+          if (className === 'Main') continue;
+          const body = classMatch[2];
+          const fields = [];
+          const fieldRegex = /(?:String|int|double|boolean)\s+([A-Za-z_]\w*)\s*;/g;
+          let fm;
+          while ((fm = fieldRegex.exec(body)) !== null) fields.push(fm[1]);
+          const printLines = [];
+          const pRegex = /System\.out\.print(?:ln)?\(([^;]+)\)\s*;/g;
+          let pm;
+          while ((pm = pRegex.exec(body)) !== null) printLines.push(pm[1].trim());
+          classes[className] = { fields, printLines };
+        }
+
+        // Parse object instantiations
+        const newObjRegex = /([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*=\s*new\s+([A-Za-z_]\w*)\(([^)]*)\)\s*;/g;
+        let objMatch;
+        while ((objMatch = newObjRegex.exec(cleanCode)) !== null) {
+          const objName = objMatch[2];
+          const clsName = objMatch[3];
+          const args = objMatch[4].trim()
+            ? objMatch[4].split(',').map((a) => {
+                const t = a.trim();
+                if (/^"(?:[^"\\]|\\.)*"$/.test(t)) return t.slice(1, -1);
+                const num = Number(t);
+                return Number.isNaN(num) ? t : num;
+              })
+            : [];
+          const fieldMap = {};
+          if (classes[clsName]) {
+            classes[clsName].fields.forEach((fname, idx) => {
+              fieldMap[fname] = args[idx] !== undefined ? args[idx] : '';
+            });
+          }
+          objects[objName] = { __class: clsName, ...fieldMap };
+          traceSteps.push(`2. Heap allocated object "${objName}" of type ${clsName}.`);
+        }
+
+        // Parse arrays
+        const arrRegex = /(?:int|double|String)\[\]\s+([A-Za-z_]\w*)\s*=\s*\{([^}]+)\}\s*;/g;
+        let arrMatch;
+        while ((arrMatch = arrRegex.exec(cleanCode)) !== null) {
+          arrays[arrMatch[1]] = arrMatch[2].split(',').map((item) => {
+            const t = item.trim();
+            if (/^"(?:[^"\\]|\\.)*"$/.test(t)) return t.slice(1, -1);
+            const n = Number(t);
+            return Number.isNaN(n) ? t : n;
+          });
+        }
+
+        // Parse scalar variables (skip ones already assigned via stream)
+        const varDeclRegex = /(?:final\s+)?(?:String|int|double|boolean)\s+([A-Za-z_]\w*)\s*=\s*([^;]+)\s*;/g;
+        let vMatch;
+        while ((vMatch = varDeclRegex.exec(cleanCode)) !== null) {
+          const varName = vMatch[1];
+          if (Object.prototype.hasOwnProperty.call(vars, varName)) continue;
+          const rhs = vMatch[2].trim();
+          if (/^"(?:[^"\\]|\\.)*"$/.test(rhs)) {
+            vars[varName] = rhs.slice(1, -1);
+          } else if (rhs === 'true' || rhs === 'false') {
+            vars[varName] = rhs === 'true';
+          } else {
+            const mathVal = evalSafeMath(rhs);
+            vars[varName] = mathVal !== null ? mathVal : rhs;
+          }
+        }
+
+        // Handle for-each loops
+        const forEachRegex = /for\s*\(\s*(?:int|double|String)\s+([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s*\)\s*\{([\s\S]*?)\}/g;
+        const consumedBlocks = new Set();
+        let feMatch;
+        while ((feMatch = forEachRegex.exec(cleanCode)) !== null) {
+          consumedBlocks.add(feMatch[0]);
+          const itemVar = feMatch[1];
+          const arr = arrays[feMatch[2]] || [];
+          const body = feMatch[3];
+          for (const item of arr) {
+            vars[itemVar] = item;
+            const addMatch = body.match(/([A-Za-z_]\w*)\s*\+=\s*([A-Za-z_]\w*)\s*;/);
+            if (addMatch && typeof vars[addMatch[1]] === 'number' && typeof vars[addMatch[2]] === 'number') {
+              vars[addMatch[1]] += vars[addMatch[2]];
+            }
+            const innerP = body.match(/System\.out\.print(?:ln)?\(([^;]+)\)\s*;/);
+            if (innerP) {
+              outputLines.push(evaluatePrintExpression(innerP[1], vars, objects));
+            }
+          }
+          traceSteps.push(`2. Loop iterated over ${arr.length} item(s).`);
+        }
+
+        // Handle Thread(() -> System.out.println(...)).start()
+        const threadRegex = /new\s+Thread\(\s*\(\)\s*->\s*System\.out\.print(?:ln)?\(([^)]+)\)\s*\)\.start\(\)\s*;/g;
+        let thMatch;
+        while ((thMatch = threadRegex.exec(cleanCode)) !== null) {
+          outputLines.push(evaluatePrintExpression(thMatch[1], vars, objects));
+          traceSteps.push('3. Spawned worker Thread and executed Runnable task.');
+        }
+
+        let topCode = cleanCode;
+        consumedBlocks.forEach((b) => { topCode = topCode.replace(b, ''); });
+
+        const stmtRegex = /([A-Za-z_]\w*\.[A-Za-z_]\w*\([^;]*\)|System\.out\.print(?:ln)?\([^;]+\))\s*;/g;
+        let sMatch;
+        while ((sMatch = stmtRegex.exec(topCode)) !== null) {
+          const stmt = sMatch[1].trim();
+          const printMatch = stmt.match(/^System\.out\.print(?:ln)?\((.+)\)$/);
+          if (printMatch) {
+            outputLines.push(evaluatePrintExpression(printMatch[1], vars, objects));
+            continue;
+          }
+          const methodMatch = stmt.match(/^([A-Za-z_]\w*)\.([A-Za-z_]\w*)\(([^)]*)\)$/);
+          if (methodMatch) {
+            const obj = objects[methodMatch[1]];
+            if (obj && classes[obj.__class]) {
+              classes[obj.__class].printLines.forEach((rawLine) => {
+                let sub = rawLine;
+                Object.keys(obj).forEach((k) => {
+                  if (k === '__class') return;
+                  const val = obj[k];
+                  const tok = typeof val === 'string' ? `"${val}"` : String(val);
+                  sub = sub.replace(new RegExp(`\\b${k}\\b`, 'g'), tok);
+                });
+                outputLines.push(evaluatePrintExpression(sub, vars, objects));
+              });
+            }
+          }
+        }
+
+        if (outputLines.length === 0) {
+          return {
+            ok: true,
+            text: '(Executed cleanly with no System.out output. Add System.out.println(...); to print.)',
+            trace: [...traceSteps, '3. main() returned normally.']
+          };
+        }
+
+        traceSteps.push(`3. Printed ${outputLines.length} line(s) to stdout.`);
+        return { ok: true, text: outputLines.join('\n'), trace: traceSteps };
+      } catch (err) {
+        return {
+          ok: false,
+          text: `Runtime Error: ${err.message || 'Could not evaluate Java snippet.'}`,
+          trace: ['Execution halted due to error.']
+        };
+      }
+    }
+
+    function formatConsoleText(rawText) {
+      if (!state.settings.showLineNumbers || !rawText) return rawText;
+      return rawText
+        .split('\n')
+        .map((line, idx) => `${String(idx + 1).padStart(2, '0')} | ${line}`)
+        .join('\n');
+    }
+
+    function handleRunJava() {
+      const startTime = performance.now();
+      const result = simulateJavaExecution(codeEditorEl.value);
+      const elapsedMs = Math.max(6.4, (performance.now() - startTime) + 8.2).toFixed(1);
+      const heapMb = (16.8 + codeEditorEl.value.length * 0.012).toFixed(1);
+
+      consoleOutputEl.textContent = formatConsoleText(result.text);
+      consoleOutputEl.className = result.ok
+        ? 'p-3 font-mono text-[12px] leading-relaxed text-emerald-300 min-h-[84px] max-h-[180px] overflow-y-auto whitespace-pre-wrap'
+        : 'p-3 font-mono text-[12px] leading-relaxed text-rose-400 min-h-[84px] max-h-[180px] overflow-y-auto whitespace-pre-wrap';
+
+      document.getElementById('jvm-compile-badge').textContent = result.ok ? 'EXIT 0 (OK)' : 'ERROR';
+      document.getElementById('jvm-compile-badge').className = result.ok
+        ? 'text-xs font-mono font-bold text-emerald-300 mt-0.5'
+        : 'text-xs font-mono font-bold text-rose-400 mt-0.5';
+      document.getElementById('jvm-heap-stat').textContent = `${heapMb} MB`;
+      document.getElementById('jvm-time-stat').textContent = `${elapsedMs} ms`;
+
+      document.getElementById('execution-trace-box').innerHTML = result.trace
+        .map((step) => `<div>• ${step}</div>`)
+        .join('');
+
+      labStatusMsgEl.textContent = result.ok ? 'Compiled & executed' : 'Compilation issue';
+
+      if (result.ok) {
+        state.xp += 15;
+        updateHeaderAndHero();
+        showToast('+15 XP earned from JVM Lab!');
+      }
+    }
+
+    // =========================================================================
+    // 7. QUIZ & CHALLENGES LOGIC (TOPIC FILTERING + BILINGUAL EXPLANATION)
+    // =========================================================================
+    function getFilteredQuizIndices() {
+      if (state.quizTopic === 'all') {
+        return QUIZ_QUESTIONS.map((_, idx) => idx);
+      }
+      return QUIZ_QUESTIONS
+        .map((q, idx) => ({ q, idx }))
+        .filter((entry) => entry.q.topic === state.quizTopic)
+        .map((entry) => entry.idx);
+    }
+
+    function renderQuizQuestion() {
+      const indices = getFilteredQuizIndices();
+      if (state.quizIndex >= indices.length) state.quizIndex = 0;
+
+      const globalQIdx = indices[state.quizIndex];
+      const q = QUIZ_QUESTIONS[globalQIdx];
+      const chosenOption = state.quizAnsweredMap[globalQIdx] ?? null;
+      const isLast = state.quizIndex === indices.length - 1;
+
+      document.getElementById('quiz-score-display').textContent = `${state.quizScore} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-question-counter').textContent = `Question ${state.quizIndex + 1} of ${indices.length}`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+
+      const codeSnippetEl = document.getElementById('quiz-code-snippet');
+      if (q.code) {
+        codeSnippetEl.textContent = q.code;
+        codeSnippetEl.classList.remove('hidden');
+      } else {
+        codeSnippetEl.classList.add('hidden');
+      }
+
+      const optionsContainer = document.getElementById('quiz-options-list');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let styleClass =
+          'w-full text-left p-3 rounded-xl border text-xs font-semibold transition flex items-center justify-between gap-2 ';
+
+        if (chosenOption === null) {
+          styleClass += 'bg-forge-bg border-forge-border text-slate-200 hover:border-amber-400/60 hover:bg-forge-cardHover';
+        } else if (idx === q.correctIndex) {
+          styleClass += 'bg-emerald-500/15 border-emerald-400 text-emerald-200';
+        } else if (idx === chosenOption) {
+          styleClass += 'bg-rose-500/15 border-rose-400 text-rose-200';
+        } else {
+          styleClass += 'bg-forge-bg/50 border-forge-border/50 text-slate-500';
+        }
+
+        btn.className = styleClass;
+        btn.disabled = chosenOption !== null;
+        btn.innerHTML = `
+          <span class="font-mono text-xs">${optText}</span>
+          <span>${chosenOption !== null && idx === q.correctIndex ? '✓' : chosenOption === idx ? '✕' : ''}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectQuizOption(globalQIdx, idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const nextBtn = document.getElementById('next-question-btn');
+
+      if (chosenOption !== null) {
+        const isCorrect = chosenOption === q.correctIndex;
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = isCorrect
+          ? 'rounded-xl p-3 text-xs leading-relaxed border bg-emerald-500/10 border-emerald-500/40 text-emerald-200 space-y-1.5'
+          : 'rounded-xl p-3 text-xs leading-relaxed border bg-rose-500/10 border-rose-500/40 text-rose-200 space-y-1.5';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold">${isCorrect ? '✓ إجابة صحيحة (+25 XP)' : '✕ راجع الشرح التالي'}</div>
+          <div dir="rtl" class="font-arabic text-amber-100">${q.explanationAr}</div>
+          <div dir="ltr" class="text-slate-300 text-[11px]">${q.explanationEn}</div>
+        `;
+        nextBtn.disabled = false;
+        nextBtn.textContent = isLast ? 'Restart Topic Quiz' : 'Next Question →';
+      } else {
+        feedbackBox.classList.add('hidden');
+        nextBtn.disabled = true;
+        nextBtn.textContent = isLast ? 'Finish Topic' : 'Next Question →';
+      }
+    }
+
+    function handleSelectQuizOption(globalQIdx, selectedIdx) {
+      if (state.quizAnsweredMap[globalQIdx] !== undefined) return;
+      const q = QUIZ_QUESTIONS[globalQIdx];
+      state.quizAnsweredMap[globalQIdx] = selectedIdx;
+
+      if (selectedIdx === q.correctIndex) {
+        state.quizScore += 1;
+        state.xp += 25;
+        updateHeaderAndHero();
+        showToast('+25 XP! Correct answer.');
+      }
+      renderQuizQuestion();
+    }
+
+    function handleNextQuizQuestion() {
+      const indices = getFilteredQuizIndices();
+      if (state.quizIndex < indices.length - 1) {
+        state.quizIndex += 1;
+      } else {
+        showToast(`Topic round finished! Score: ${state.quizScore}/${QUIZ_QUESTIONS.length}`);
+        state.quizIndex = 0;
+      }
+      renderQuizQuestion();
+    }
+
+    function handleSelectQuizTopic(topic) {
+      state.quizTopic = topic;
+      state.quizIndex = 0;
+      document.querySelectorAll('.quiz-topic-btn').forEach((btn) => {
+        const active = btn.dataset.quizTopic === topic;
+        btn.className = active
+          ? 'quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+          : 'quiz-topic-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-forge-bg text-slate-300 border border-forge-border transition';
+      });
+      renderQuizQuestion();
+    }
+
+    function handleResetQuiz() {
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnsweredMap = {};
+      renderQuizQuestion();
+      showToast('Quiz reset.');
+    }
+
+    // =========================================================================
+    // 8. PROFILE & VAULT (MILESTONES, BADGES & SETTINGS)
+    // =========================================================================
+    function renderMilestonesAndVault() {
+      const targetXp = 500;
+      const milestonePct = Math.min(100, Math.round((state.xp / targetXp) * 100));
+      document.getElementById('milestone-progress-bar').style.width = `${milestonePct}%`;
+      document.getElementById('milestone-next-label').textContent =
+        state.xp >= targetXp ? '500 XP Reached ✓' : `${state.xp} / ${targetXp} XP`;
+
+      const vaultGrid = document.getElementById('badges-vault-grid');
+      vaultGrid.innerHTML = '';
+
+      let unlockedCount = 0;
+      VAULT_BADGES.forEach((badge) => {
+        const unlocked = state.xp >= badge.unlockXp;
+        if (unlocked) unlockedCount++;
+
+        const card = document.createElement('div');
+        card.className = unlocked
+          ? 'bg-gradient-to-br from-amber-500/15 to-forge-bg border border-amber-400/45 rounded-xl p-2.5 space-y-1'
+          : 'bg-forge-bg/60 border border-forge-border/60 rounded-xl p-2.5 space-y-1 opacity-65';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-base">${badge.icon}</span>
+            <span class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded ${
+              unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+            }">${unlocked ? 'UNLOCKED' : `${badge.unlockXp} XP`}</span>
+          </div>
+          <div class="text-xs font-extrabold text-white truncate">${badge.title}</div>
+          <div class="text-[10px] text-slate-400 leading-snug">${badge.desc}</div>
+        `;
+        vaultGrid.appendChild(card);
+      });
+
+      document.getElementById('vault-unlocked-count').textContent = `${unlockedCount} / ${VAULT_BADGES.length} Unlocked`;
+    }
+
+    function applyFontScale(scale) {
+      state.settings.fontScale = scale;
+      appScrollArea.style.fontSize = scale === 'large' ? '1.08rem' : '1rem';
+      codeEditorEl.style.fontSize = scale === 'large' ? '13.5px' : '12px';
+
+      document.querySelectorAll('.font-scale-btn').forEach((btn) => {
+        const active = btn.dataset.fontScale === scale;
+        btn.className = active
+          ? 'font-scale-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-950 transition'
+          : 'font-scale-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-300 hover:text-white transition';
+      });
+      showToast(`Font scale set to ${scale === 'large' ? '112%' : '100%'}`);
+    }
+
+    function toggleLineNumbers() {
+      state.settings.showLineNumbers = !state.settings.showLineNumbers;
+      const btn = document.getElementById('toggle-line-numbers-btn');
+      if (state.settings.showLineNumbers) {
+        btn.textContent = 'ON';
+        btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition';
+      } else {
+        btn.textContent = 'OFF';
+        btn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold bg-forge-bg text-slate-400 border border-forge-border transition';
+      }
+      showToast(`Console line numbers ${state.settings.showLineNumbers ? 'enabled' : 'hidden'}`);
+    }
+
+    function handleResetAllProgress() {
+      state.xp = 120;
+      state.streak = 1;
+      state.dailyClaimed = false;
+      state.completedLessonIds = new Set();
+      state.selectedLessonId = null;
+      state.quizIndex = 0;
+      state.quizScore = 0;
+      state.quizAnsweredMap = {};
+
+      document.getElementById('claim-daily-xp-btn').textContent = 'Claim +50 XP';
+      updateHeaderAndHero();
+      renderLessonDetail();
+      renderLessonsList();
+      renderQuizQuestion();
+      showToast('All progress has been reset.');
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll('[data-tab]').forEach((el) => {
+      el.addEventListener('click', () => switchTab(el.dataset.tab));
+    });
+
+    document.querySelectorAll('.track-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTrackFilter(btn.dataset.trackFilter));
+    });
+
+    document.getElementById('launch-daily-challenge-btn').addEventListener('click', () => {
+      loadPreset('streams');
+      switchTab('codelab');
+      showToast('Daily Challenge loaded into Code Lab!');
+    });
+
+    document.getElementById('claim-daily-xp-btn').addEventListener('click', (e) => {
+      if (state.dailyClaimed) {
+        showToast('Daily challenge reward already claimed today!');
+        return;
+      }
+      state.dailyClaimed = true;
+      state.xp += 50;
+      e.target.textContent = 'Claimed ✓';
+      updateHeaderAndHero();
+      showToast('+50 XP Daily Challenge bonus added!');
+    });
+
+    document.getElementById('close-lesson-detail').addEventListener('click', () => {
+      state.selectedLessonId = null;
+      renderLessonDetail();
+      renderLessonsList();
+    });
+
+    document.getElementById('mark-complete-btn').addEventListener('click', handleMarkLessonCompleted);
+
+    document.getElementById('try-in-lab-btn').addEventListener('click', () => {
+      if (!state.selectedLessonId) return;
+      const entry = findLessonById(state.selectedLessonId);
+      if (entry) {
+        codeEditorEl.value = entry.lesson.code;
+        updateEditorLineCount();
+        labStatusMsgEl.textContent = `Imported: ${entry.lesson.title}`;
+        switchTab('codelab');
+        showToast('Lesson code opened in Code Lab!');
+      }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+
+    document.querySelectorAll('.snippet-chip').forEach((chip) => {
+      chip.addEventListener('click', () => insertSnippet(chip.dataset.snippet));
+    });
+
+    codeEditorEl.addEventListener('input', updateEditorLineCount);
+    document.getElementById('run-code-btn').addEventListener('click', handleRunJava);
+
+    document.getElementById('clear-console-btn').addEventListener('click', () => {
+      consoleOutputEl.textContent = '';
+      labStatusMsgEl.textContent = 'Console cleared';
+    });
+
+    document.querySelectorAll('.quiz-topic-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleSelectQuizTopic(btn.dataset.quizTopic));
+    });
+
+    document.getElementById('next-question-btn').addEventListener('click', handleNextQuizQuestion);
+    document.getElementById('reset-quiz-btn').addEventListener('click', handleResetQuiz);
+
+    document.querySelectorAll('.font-scale-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyFontScale(btn.dataset.fontScale));
+    });
+
+    document.getElementById('toggle-line-numbers-btn').addEventListener('click', toggleLineNumbers);
+    document.getElementById('reset-all-progress-btn').addEventListener('click', handleResetAllProgress);
+
+    // Boot App
+    updateStatusClock();
+    setInterval(updateStatusClock, 30000);
+    loadPreset('hello');
+    updateHeaderAndHero();
+    renderLessonsList();
+    renderLessonDetail();
+    renderQuizQuestion();
+  </script>
+</body>
+</html>
